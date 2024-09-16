@@ -4,8 +4,9 @@ local wezterm = require("wezterm")
 -- This will hold the configuration.
 local config = wezterm.config_builder()
 
+config.default_prog = { "C:/Program Files/FrostShell-Preview/pwsh.exe", "-NoExit", "-NoLogo" }
+
 -- This is where you actually apply your config choices
-config.default_prog = { "/usr/bin/zsh" }
 
 -- For example, changing the color scheme:
 config.color_scheme = "Mona Lisa (Gogh)"
@@ -62,7 +63,7 @@ config.keys = {
 		action = wezterm.action.SplitVertical({ domain = "CurrentPaneDomain" }),
 	},
 	{
-		key = "w",
+		key = "q",
 		mods = "LEADER",
 		action = wezterm.action.CloseCurrentPane({ confirm = false }),
 	},
