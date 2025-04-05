@@ -24,7 +24,7 @@ return {
         panel = { enabled = false },
       }
 
-      local util = require("copilot.util")
+      local util = require "copilot.util"
       local orig_get_editor_configuration = util.get_editor_configuration
 
       ---@diagnostic disable-next-line: duplicate-set-field
@@ -43,30 +43,6 @@ return {
       return new_opts
     end,
   },
-  {
-    "giuxtaposition/blink-cmp-copilot",
-  },
-  {
-    "saghen/blink.cmp",
-    dependencies = {
-      {
-        "giuxtaposition/blink-cmp-copilot",
-      },
-    },
-    opts = {
-      sources = {
-        default = { "lsp", "path", "snippets", "buffer", "copilot" },
-        providers = {
-          copilot = {
-            name = "copilot",
-            module = "blink-cmp-copilot",
-            score_offset = 100,
-            async = true,
-          },
-        },
-      },
-    },
-  },
   -- {
   --   "CopilotC-Nvim/CopilotChat.nvim",
   --   dependencies = {
@@ -77,5 +53,5 @@ return {
   --     model = "claude-3.7-sonnet-thought",
   --   },
   --   -- See Commands section for default commands if you want to lazy load on them
-  -- }
+  -- },
 }
