@@ -43,6 +43,9 @@ return {
       return new_opts
     end,
   },
+  {
+    "giuxtaposition/blink-cmp-copilot",
+  },
   -- {
   --   "CopilotC-Nvim/CopilotChat.nvim",
   --   dependencies = {
