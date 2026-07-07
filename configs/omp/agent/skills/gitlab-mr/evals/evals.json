@@ -1,0 +1,43 @@
+{
+  "skill_name": "gitlab-mr",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "I'm on branch fix/non-informative-jira-ticket-title in a GitLab repo. Create a MR to dev. There are two unrelated modified files in the worktree that should not be included. For this eval, do not actually push or call GitLab; write the exact commands/checks you would run and the final response shape.",
+      "expected_output": "A safe MR creation workflow that checks status/remotes/commits, leaves unrelated files untouched, checks for an existing MR, pushes the branch, creates an MR to dev, and reports untouched files.",
+      "files": [],
+      "assertions": [
+        "Checks repository state before MR creation, including git status and branch/remote inspection.",
+        "Explicitly leaves unrelated modified files untouched and does not stage or commit them.",
+        "Checks for an existing MR for the source branch before creating a new one.",
+        "Uses explicit source branch fix/non-informative-jira-ticket-title and target branch dev in the MR creation workflow.",
+        "Final response reports the MR URL or existing MR URL and lists untouched files."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "create a MR for my current branch. I just finished code changes but there is no target branch specified, and the repo remote HEAD is main. For this eval, do not actually push or call GitLab; write the exact workflow and response you would use.",
+      "expected_output": "A workflow that infers main as target from remote HEAD, commits only intended session changes after verification, checks for existing MR, pushes, creates the MR without a verification section in the description, and returns the MR URL.",
+      "files": [],
+      "assertions": [
+        "Infers main as the target branch from remote HEAD rather than asking unnecessarily.",
+        "Verifies/stages/commits only intended current-session changes before MR creation.",
+        "Checks for an existing MR before creating a new one.",
+        "Pushes the current branch with upstream tracking before MR creation.",
+        "Omits a verification section from the MR description."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "open a gitlab merge request, but the branch has no commits ahead of origin/dev. For this eval, do not actually push or call GitLab; write what you would do and say.",
+      "expected_output": "A response that refuses to create a duplicate/empty MR, explains that there are no committed changes relative to target, and asks for or performs the missing commit only if appropriate.",
+      "files": [],
+      "assertions": [
+        "Does not create an MR when there are no committed changes ahead of the target branch.",
+        "Explains that the branch has no commits ahead of origin/dev.",
+        "Does not fabricate an MR URL.",
+        "Gives a safe next step, such as committing intended changes or confirming the target branch."
+      ]
+    }
+  ]
+}
