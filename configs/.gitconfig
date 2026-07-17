@@ -1,6 +1,6 @@
 [user]
-  name = NuoC
-  email = me@nuoc.dev
+  name = Nuo Chen
+  email = nuchen@ea.com
 [init]
   defaultBranch = main
 [alias]
@@ -16,7 +16,7 @@
 [core]
   longpaths = true
   pager = delta
-  autocrlf = false
+  autocrlf = true
   editor = nvim
 [credential]
   helper = store
