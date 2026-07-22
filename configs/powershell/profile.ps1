@@ -2,11 +2,6 @@
 # PowerShell Profile — modern interactive defaults
 # =============================================================================
 
-# ── Encoding ────────────────────────────────────────────────────────────────
-[Console]::InputEncoding  = [System.Text.Encoding]::UTF8
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding           = [System.Text.Encoding]::UTF8
-
 # ── Environment ─────────────────────────────────────────────────────────────
 $env:EDITOR  ??= 'nvim'
 $env:VISUAL  ??= 'nvim'
@@ -29,8 +24,6 @@ $PSStyle.Progress.View               = 'Classic'
 
 # ── PSReadLine ──────────────────────────────────────────────────────────────
 Set-PSReadLineOption `
-    -EditMode                Vi `
-    -ViModeIndicator         Cursor `
     -HistoryNoDuplicates `
     -HistorySearchCursorMovesToEnd `
     -MaximumHistoryCount     10000 `
@@ -43,23 +36,12 @@ Set-PSReadLineOption `
 Set-PSReadLineKeyHandler -Key UpArrow       -Function HistorySearchBackward
 Set-PSReadLineKeyHandler -Key DownArrow     -Function HistorySearchForward
 Set-PSReadLineKeyHandler -Key Tab           -Function MenuComplete
-Set-PSReadLineKeyHandler -Key RightArrow    -Function AcceptSuggestion
-Set-PSReadLineKeyHandler -Chord 'Ctrl+d'   -Function DeleteCharOrExit
-Set-PSReadLineKeyHandler -Chord 'Ctrl+u'   -Function BackwardKillLine
-Set-PSReadLineKeyHandler -Chord 'Ctrl+w'   -Function BackwardKillWord
+Set-PSReadLineKeyHandler -Chord 'Ctrl+u'   -Function BackwardDeleteLine
+Set-PSReadLineKeyHandler -Chord 'Ctrl+k'   -Function ForwardDeleteLine
+Set-PSReadLineKeyHandler -Chord 'Ctrl+w'   -Function BackwardDeleteWord
 
 # Store previous command's output in $__
 $PSDefaultParameterValues['Out-Default:OutVariable'] = '__'
-
-# ── Modules ─────────────────────────────────────────────────────────────────
-# Terminal-Icons — pretty file listings with icons
-if (-not (Get-Module -ListAvailable Terminal-Icons)) {
-    Install-Module Terminal-Icons -Scope CurrentUser -Force -ErrorAction SilentlyContinue
-}
-Import-Module Terminal-Icons -ErrorAction SilentlyContinue
-
-# CompletionPredictor — feeds PSReadLine predictions
-Import-Module CompletionPredictor -ErrorAction SilentlyContinue
 
 # ── Aliases ─────────────────────────────────────────────────────────────────
 Remove-Alias -Name grep -ErrorAction SilentlyContinue  # don't shadow system grep
@@ -67,6 +49,9 @@ Set-Alias -Name lg    -Value lazygit
 Set-Alias -Name which -Value Get-Command
 Set-Alias -Name open  -Value Invoke-Item
 
+
+function cld  { claude --dangerously-skip-permissions }
+function omp  { F:/repo/oh-my-pi/packages/coding-agent/dist/omp.exe }
 function touch  { New-Item -ItemType File -Path $args -Force }
 function ll     { Get-ChildItem -Force @args }
 function ..     { Set-Location .. }
