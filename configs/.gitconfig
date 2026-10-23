@@ -12,7 +12,7 @@
   dv = difftool -t nvimdiff -y
   gl = config --global -l
   se = !git rev-list --all | xargs git grep -F
-  acm = "add . ; git commit -m"
+  push-lease = push --force-with-lease
 [core]
   longpaths = true
   pager = delta
