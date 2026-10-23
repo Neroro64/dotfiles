@@ -1,0 +1,270 @@
+{
+  "name": "Ember",
+  "author": "Ember Theme",
+  "dark": true,
+  "editorScheme": "/colors/Ember.icls",
+  "colors": {
+    "bg": "#1c1b19",
+    "bgAlt": "#242320",
+    "base0": "#151412",
+    "base1": "#1c1b19",
+    "base2": "#252422",
+    "base3": "#2e2d2a",
+    "base4": "#3e3c38",
+    "base5": "#585550",
+    "base6": "#706c61",
+    "base7": "#908a7e",
+    "base8": "#b8b0a0",
+    "fg": "#d8d0c0",
+    "fgAlt": "#b0a898",
+    "coral": "#e08060",
+    "orange": "#c09058",
+    "gold": "#c8b468",
+    "olive": "#8a9868",
+    "sage": "#80a090",
+    "steel": "#7890a0",
+    "rose": "#b07878",
+    "mauve": "#988090"
+  },
+  "ui": {
+    "*": {
+      "background": "bg",
+      "foreground": "fg",
+      "infoForeground": "fgAlt",
+      "selectionBackground": "base4",
+      "selectionInactiveBackground": "base3",
+      "selectionBackgroundInactive": "base3",
+      "selectionForeground": "fg",
+      "disabledBackground": "base1",
+      "inactiveBackground": "base1",
+      "disabledForeground": "base6",
+      "acceleratorForeground": "coral",
+      "acceleratorSelectionForeground": "coral",
+      "errorForeground": "rose",
+      "warningForeground": "gold",
+      "borderColor": "base3"
+    },
+    "MainWindow.background": "bg",
+    "ActionButton": {
+      "hoverBackground": "base3",
+      "hoverBorderColor": "base4",
+      "pressedBackground": "base4",
+      "pressedBorderColor": "base4"
+    },
+    "Button": {
+      "foreground": "fg",
+      "startBackground": "base3",
+      "endBackground": "base3",
+      "startBorderColor": "base4",
+      "endBorderColor": "base4",
+      "shadowColor": "base2",
+      "focusedBorderColor": "coral",
+      "default": {
+        "foreground": "bg",
+        "startBackground": "coral",
+        "endBackground": "coral",
+        "focusedBorderColor": "coral",
+        "focusColor": "coral"
+      }
+    },
+    "CompletionPopup": {
+      "selectionBackground": "base4",
+      "matchForeground": "coral"
+    },
+    "Component": {
+      "errorFocusColor": "rose",
+      "inactiveErrorFocusColor": "rose",
+      "warningFocusColor": "gold",
+      "inactiveWarningFocusColor": "gold"
+    },
+    "Counter": {
+      "background": "coral",
+      "foreground": "bg"
+    },
+    "DefaultTabs": {
+      "underlineColor": "coral",
+      "inactiveUnderlineColor": "base5",
+      "hoverBackground": "base3"
+    },
+    "Editor": {
+      "background": "bg",
+      "foreground": "fg",
+      "SearchField.background": "bgAlt",
+      "shortcutForeground": "sage"
+    },
+    "EditorPane.inactiveBackground": "base2",
+    "EditorTabs": {
+      "background": "bg",
+      "underlinedTabBackground": "base2",
+      "underlinedBorderColor": "coral",
+      "inactiveUnderlinedTabBackground": "base1",
+      "inactiveUnderlinedTabBorderColor": "base3",
+      "hoverBackground": "base3"
+    },
+    "FileColor": {
+      "Yellow": "gold",
+      "Green": "olive",
+      "Blue": "steel"
+    },
+    "GotItTooltip": {
+      "foreground": "fg",
+      "background": "base2",
+      "borderColor": "base3",
+      "linkForeground": "coral",
+      "shortcutForeground": "fgAlt"
+    },
+    "Label": {
+      "infoForeground": "fg",
+      "successForeground": "sage"
+    },
+    "Link": {
+      "activeForeground": "coral",
+      "hoverForeground": "coral",
+      "pressedForeground": "steel",
+      "visitedForeground": "mauve"
+    },
+    "List": {
+      "selectionBackground": "base4",
+      "selectionForeground": "fg",
+      "background": "base0"
+    },
+    "Panel.background": "base2",
+    "SidePanel.background": "base1",
+    "ParameterInfo": {
+      "background": "base2",
+      "foreground": "fg",
+      "infoForeground": "fgAlt",
+      "currentParameterForeground": "coral"
+    },
+    "Plugins": {
+      "background": "base1",
+      "disabledForeground": "base6",
+      "hoverBackground": "base3",
+      "lightSelectionBackground": "base3",
+      "tagBackground": "mauve",
+      "tagForeground": "fg",
+      "Button": {
+        "installForeground": "fg",
+        "installBorderColor": "coral",
+        "installFillForeground": "bg",
+        "installFillBackground": "coral",
+        "updateForeground": "fg",
+        "updateBackground": "coral",
+        "updateBorderColor": "coral"
+      },
+      "SearchField.background": "bgAlt",
+      "Tab": {
+        "selectedForeground": "fg",
+        "selectedBackground": "base2",
+        "hoverBackground": "base3"
+      }
+    },
+    "ProgressBar": {
+      "trackColor": "base3",
+      "progressColor": "sage",
+      "indeterminateStartColor": "sage",
+      "indeterminateEndColor": "steel",
+      "failedColor": "rose",
+      "passedColor": "olive"
+    },
+    "SearchEverywhere": {
+      "Advertiser.foreground": "fgAlt",
+      "Header.background": "base2",
+      "SearchField.background": "base2",
+      "Tab.selectedForeground": "fg",
+      "Tab.selectedBackground": "base4"
+    },
+    "SearchMatch": {
+      "startBackground": "coral",
+      "endBackground": "coral"
+    },
+    "SpeedSearch": {
+      "foreground": "fg",
+      "borderColor": "coral",
+      "background": "base0",
+      "errorForeground": "rose"
+    },
+    "Settings.Spotlight.borderColor": "coral",
+    "TabbedPane": {
+      "underlineColor": "coral",
+      "contentAreaColor": "base2",
+      "hoverColor": "base4"
+    },
+    "Table": {
+      "background": "base1",
+      "stripeColor": "base2",
+      "selectionForeground": "bg",
+      "foreground": "fg",
+      "dropLineColor": "coral",
+      "focusCellForeground": "fg",
+      "gridColor": "base2",
+      "selectionBackground": "coral",
+      "selectionInactiveForeground": "fgAlt",
+      "selectionInactiveBackground": "base4"
+    },
+    "TextArea": {
+      "background": "bg",
+      "selectionBackground": "base4"
+    },
+    "TextField": {
+      "background": "bg",
+      "selectionBackground": "base4"
+    },
+    "ToggleButton": {
+      "onForeground": "bg",
+      "onBackground": "coral",
+      "offForeground": "fgAlt",
+      "offBackground": "base3",
+      "borderColor": "base4",
+      "buttonColor": "base3"
+    },
+    "ToolTip": {
+      "background": "base2",
+      "foreground": "fg"
+    },
+    "TitlePane": {
+      "infoForeground": "fgAlt",
+      "inactiveInfoForeground": "base6",
+      "background": "base2"
+    },
+    "ToolBar.background": "base2",
+    "ToolWindow": {
+      "background": "base1",
+      "Header.background": "base2",
+      "Header.inactiveBackground": "base1"
+    },
+    "Tree": {
+      "selectionBackground": "base4",
+      "modifiedItemForeground": "gold",
+      "background": "base1"
+    },
+    "Notification": {
+      "background": "base2",
+      "borderColor": "base3",
+      "errorForeground": "fg",
+      "errorBackground": "rose",
+      "errorBorderColor": "rose",
+      "MoreButton.background": "base1",
+      "MoreButton.innerBorderColor": "base3",
+      "ToolWindow.informativeForeground": "fg",
+      "ToolWindow.informativeBackground": "steel",
+      "ToolWindow.warningForeground": "bg",
+      "ToolWindow.warningBackground": "gold",
+      "ToolWindow.errorForeground": "fg",
+      "ToolWindow.errorBackground": "rose"
+    }
+  },
+  "icons": {
+    "ColorPalette": {
+      "Checkbox.Background.Default.Dark": "bg",
+      "Checkbox.Border.Default.Dark": "base3",
+      "Checkbox.Foreground.Selected.Dark": "fg",
+      "Checkbox.Focus.Wide.Dark": "coral",
+      "Checkbox.Focus.Thin.Default.Dark": "coral",
+      "Checkbox.Focus.Thin.Selected.Dark": "coral",
+      "Checkbox.Background.Disabled.Dark": "base3",
+      "Checkbox.Border.Disabled.Dark": "base3",
+      "Checkbox.Foreground.Disabled.Dark": "base6"
+    }
+  }
+}

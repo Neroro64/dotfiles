@@ -1,0 +1,15 @@
+<idea-plugin>
+  <idea-version since-build="261" />
+  <version>1.0.0</version>
+  <id>com.local.ember.rider.theme</id>
+  <name>Ember Rider Theme</name>
+  <vendor url="https://github.com/ember-theme/nvim">Ember Theme</vendor>
+  <description><![CDATA[Ember editor and user-interface themes for JetBrains Rider.]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <themeProvider id="com.local.ember.rider.theme.ember" path="/themes/Ember.theme.json" />
+    <themeProvider id="com.local.ember.rider.theme.ember-soft" path="/themes/Ember Soft.theme.json" />
+    <themeProvider id="com.local.ember.rider.theme.ember-light" path="/themes/Ember Light.theme.json" />
+    <themeProvider id="com.local.ember.rider.theme.ember-lighter" path="/themes/Ember Lighter.theme.json" />
+  </extensions>
+</idea-plugin>
