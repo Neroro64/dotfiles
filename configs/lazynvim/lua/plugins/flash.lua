@@ -24,7 +24,10 @@
 return {
   {
     "folke/flash.nvim",
-    init = function()
+    opts = function()
+      if vim.fn.has("win32") == 0 then
+        return
+      end
       local ok_search, Search = pcall(require, "flash.search")
       local ok_pos, Pos = pcall(require, "flash.search.pos")
       if ok_search and ok_pos then
