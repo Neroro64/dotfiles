@@ -1,3 +1,13 @@
+-- Use PowerShell 7 for terminals and shell commands on Windows.
+if vim.fn.has("win32") == 1 then
+  vim.opt.shell = "pwsh"
+  vim.opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
+  vim.opt.shellredir = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  vim.opt.shellpipe = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
+  vim.opt.shellquote = ""
+  vim.opt.shellxquote = ""
+end
+
 if vim.fn.has("win32") == 1 and not vim.env.CC then
   local clang = vim.fn.exepath("clang")
   if clang == "" then

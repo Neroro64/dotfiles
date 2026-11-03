@@ -50,6 +50,8 @@ in the prompt as one block instead of submitting line by line.
 
 ## Notes
 
+- On Windows, Neovim terminals (including ToggleTerm) use PowerShell 7 (`pwsh`);
+  install it and ensure `pwsh` is on `PATH`.
 - `nvim-ts-autotag`, blink.cmp, and snacks (bigfile etc.) keep editing fast;
   the system clipboard provider is disabled — use `<leader>y` / `<leader>pp`.
 - After cloning to a new machine, run `nvim` twice: once to install plugins,
