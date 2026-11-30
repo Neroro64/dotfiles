@@ -26,7 +26,7 @@ lua/plugins/
     python.lua               pyright/ruff tuning
     rust.lua                 rust-analyzer tuning
     clangd.lua               clangd flags
-    csharp.lua               OmniSharp tuning + netcoredbg DAP
+    csharp.lua               roslyn_ls LSP + csharpier + netcoredbg DAP
     mojo.lua                 Mojo LSP + formatter + mojo-lldb-dap
     powershell.lua           PowerShell LSP
 ```

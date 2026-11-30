@@ -1,50 +1,35 @@
--- C# / .NET: base support comes from `lazyvim.plugins.extras.lang.dotnet`
--- (omnisharp + omnisharp-extended for solution-wide definitions, csharpier
--- formatter, netcoredbg DAP adapter, neotest-vstest).
+-- C# / .NET: Roslyn language server (mason pkg `roslyn-language-server`,
+-- nvim-lspconfig config `roslyn_ls`). The old lazyvim `lang.dotnet` extra
+-- (OmniSharp-based) is gone from lazyvim.json; mason's `omnisharp` package is
+-- broken upstream (404 on the release zip), so do NOT register that server.
 --
 -- This file:
---   * tunes OmniSharp for large solutions (snappy startup)
---   * provides richer launch/attach DAP configurations than the extra's default
+--   * enables roslyn_ls (nvim-lspconfig ships its cmd/root_dir/settings)
+--   * ensures csharpier (formatter) + netcoredbg (DAP) via mason
+--   * provides launch/attach DAP configurations
 return {
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
-        omnisharp = {
-          settings = {
-            FormattingOptions = {
-              -- Read code style, naming convention and analyzer settings
-              -- from .editorconfig.
-              EnableEditorConfigSupport = true,
-              -- Group and sort 'using' directives during document formatting.
-              OrganizeImports = true,
-            },
-            MsBuild = {
-              -- Only load projects for files actually opened in the editor.
-              -- Large C# codebases initialize dramatically faster; the trade-off
-              -- is potentially incomplete reference lists for unopened projects.
-              LoadProjectsOnDemand = true,
-            },
-            RoslynExtensionsOptions = {
-              -- Roslyn analyzers, code fixes and rulesets.
-              EnableAnalyzersSupport = true,
-              -- Show unimported types/methods in completions and auto-add the
-              -- 'using' on commit (slows the very first completion session).
-              EnableImportCompletion = true,
-              -- Only run analyzers against open documents.
-              AnalyzeOpenDocumentsOnly = true,
-            },
-            Sdk = {
-              -- Include preview SDK versions when loading projects.
-              IncludePrereleases = true,
-            },
-          },
-        },
+        -- nvim-lspconfig's roslyn_ls config provides cmd, root_dir
+        -- (*.slnx/*.sln/*.csproj), handlers and tuned settings already.
+        roslyn_ls = {},
       },
     },
   },
 
-  -- Skip fantomas (F# formatter) — pulled in by the dotnet extra but unused.
+  -- Formatting: csharpier via conform.
+  {
+    "stevearc/conform.nvim",
+    optional = true,
+    opts = {
+      formatters_by_ft = {
+        cs = { "csharpier" },
+      },
+    },
+  },
+
   {
     "mason-org/mason.nvim",
     optional = true,
@@ -53,9 +38,7 @@ return {
       if not vim.tbl_contains(opts.registries, "github:Crashdummyy/mason-registry") then
         table.insert(opts.registries, "github:Crashdummyy/mason-registry")
       end
-      opts.ensure_installed = vim.tbl_filter(function(p)
-        return p ~= "fantomas"
-      end, opts.ensure_installed or {})
+      opts.ensure_installed = vim.list_extend(opts.ensure_installed or {}, { "csharpier", "netcoredbg" })
     end,
   },
 
