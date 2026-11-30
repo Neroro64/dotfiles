@@ -9,6 +9,7 @@ $env:PAGER   ??= 'delta'
 
 # ── AWS ─────────────────────────────────────────────────────────────────────
 $env:AWS_PROFILE = 'gamekit-next-aq-prod-aws-bedrock-136172187201'
+$env:CLAUDE_CODE_USE_BEDROCK = 1
 $env:AWS_REGION = 'us-east-1'
 $env:AWS_DEFAULT_REGION = $env:AWS_REGION
 
