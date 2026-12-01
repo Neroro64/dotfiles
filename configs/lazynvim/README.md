@@ -26,15 +26,16 @@ lua/plugins/
     python.lua               pyright/ruff tuning
     rust.lua                 rust-analyzer tuning
     clangd.lua               clangd flags
-    csharp.lua               roslyn_ls LSP + csharpier + netcoredbg DAP
+    csharp.lua               Roslyn LSP, dncdbg DAP, csharpier, neotest adapter
     mojo.lua                 Mojo LSP + formatter + mojo-lldb-dap
     powershell.lua           PowerShell LSP
 ```
 
 Language base support comes from LazyVim extras (see `lazyvim.json`):
-`lang.typescript`, `lang.python`, `lang.rust`, `lang.clangd`, `lang.dotnet`,
-`lang.json` — plus `dap.core`, `test.core`, `harpoon2`, `vscode`.
-The `lang/*.lua` files only add overrides on top.
+`lang.clangd` — plus `dap.core`, `test.core`, `harpoon2`, `vscode`.
+The `lang/*.lua` files add support and overrides on top (C# does not
+use the `lang.dotnet` extra; the Roslyn LSP is `roslyn-language-server` from
+Mason, and OmniSharp is not installed).
 
 ## AI agent (maki)
 
