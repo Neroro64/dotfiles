@@ -127,19 +127,50 @@ local function launch_env()
   }, launch_profile().env)
 end
 
--- Runs `vim.system` without blocking the UI thread when inside a coroutine
--- (e.g. nvim-dap's `prepare_config`), falling back to `:wait()` otherwise.
-local function system_async(cmd, opts)
-  local co, is_main = coroutine.running()
-  if not co or is_main then
-    return vim.system(cmd, opts):wait()
-  end
-  vim.system(cmd, opts, function(res)
-    vim.schedule(function()
-      coroutine.resume(co, res)
+-- Waits for `start(done)` to call `done(...)` and returns those values. Inside a
+-- nio task (neotest) it suspends via nio's future; otherwise it blocks with vim.wait.
+-- Never use a raw coroutine.yield here: nio requires a function as the yielded value.
+local function wait_for(start, timeout)
+  local nio = require("nio")
+  if nio.current_task() then
+    local fut = nio.control.future()
+    start(function(...)
+      local args = { n = select("#", ...), ... }
+      vim.schedule(function()
+        fut.set(args)
+      end)
     end)
+    local args = fut.wait()
+    return unpack(args, 1, args.n)
+  end
+  local res
+  start(function(...)
+    res = { n = select("#", ...), ... }
   end)
-  return coroutine.yield()
+  vim.wait(timeout, function()
+    return res ~= nil
+  end, 20)
+  if res then
+    return unpack(res, 1, res.n)
+  end
+end
+
+local function system_async(cmd, opts)
+  return wait_for(function(done)
+    vim.system(cmd, opts, done)
+  end)
+end
+
+local function repl_log(text)
+  vim.schedule(function()
+    local ok, repl = pcall(require, "dap.repl")
+    if not ok then
+      return
+    end
+    for _, line in ipairs(vim.split(text, "\n", { plain = true, trimempty = true })) do
+      repl.append((line:gsub("\r", "")))
+    end
+  end)
 end
 
 -- Builds the nearest project in Debug and returns the absolute path of its DLL.
@@ -491,52 +522,51 @@ function adapter.build_spec(args)
 end
 
 -- Starts `dotnet test` with VSTEST_HOST_DEBUG=1 and returns the PID of the
--- testhost it prints; yields the nvim-dap coroutine so the UI stays responsive.
+-- testhost it prints. Output is streamed to the DAP REPL so progress is visible.
 function start_testhost(command, cwd)
-  local co, is_main = coroutine.running()
-  local done = false
-  local buffer = ""
-  local pid, exited
-  local timer
-  local proc
+  local pid, err = wait_for(function(done)
+    local finished = false
+    local output = ""
+    local timer, proc
 
-  local function finish(found_pid, err_msg)
-    if done then
-      return
-    end
-    done = true
-    if timer then
-      timer:stop()
-      timer:close()
-    end
-    if co and not is_main then
-      vim.schedule(function()
-        coroutine.resume(co, found_pid, err_msg)
-      end)
-    else
-      pid = found_pid
-      exited = true
-    end
-  end
-
-  proc = vim.system(command, {
-    cwd = cwd,
-    env = { VSTEST_HOST_DEBUG = "1", MSBUILDTERMINALLOGGER = "off" },
-    stdout = function(_, data)
-      if not data or done then
+    local function finish(found_pid, err_msg)
+      if finished then
         return
       end
-      buffer = buffer .. data
-      local found = tonumber(buffer:match("Process Id:%s*(%d+)"))
+      finished = true
+      if timer then
+        timer:stop()
+        timer:close()
+      end
+      done(found_pid, err_msg)
+    end
+
+    local function on_data(_, data)
+      if not data then
+        return
+      end
+      repl_log(data)
+      output = output .. data
+      if finished then
+        return
+      end
+      local found = tonumber(output:match("Process Id:%s*(%d+)"))
       if found then
         finish(found)
       end
-    end,
-  }, function()
-    finish(nil, "testhost did not start (dotnet test exited)")
-  end)
+    end
 
-  if co and not is_main then
+    proc = vim.system(command, {
+      cwd = cwd,
+      env = { VSTEST_HOST_DEBUG = "1", MSBUILDTERMINALLOGGER = "off" },
+      stdout = on_data,
+      stderr = on_data,
+    }, function(res)
+      local tail = vim.split(output, "\n", { plain = true, trimempty = true })
+      local last = table.concat({ unpack(tail, math.max(1, #tail - 15)) }, "\n")
+      finish(nil, ("testhost did not start (dotnet test exited with code %s)\n%s"):format(res.code, last))
+    end)
+
     timer = vim.uv.new_timer()
     timer:start(120000, 0, function()
       pcall(function()
@@ -544,21 +574,10 @@ function start_testhost(command, cwd)
       end)
       finish(nil, "testhost did not start (timed out)")
     end)
-    local resolved_pid, err_msg = coroutine.yield()
-    if not resolved_pid then
-      error(err_msg or "testhost did not start", 0)
-    end
-    return resolved_pid
-  end
+  end, 130000)
 
-  vim.wait(120000, function()
-    return pid ~= nil or exited
-  end, 50)
   if not pid then
-    pcall(function()
-      proc:kill(9)
-    end)
-    error("testhost did not start (dotnet test exited or timed out)", 0)
+    error(err or "testhost did not start", 0)
   end
   return pid
 end
