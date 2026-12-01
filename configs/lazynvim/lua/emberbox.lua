@@ -206,10 +206,12 @@ local function build_theme(p)
       add = p.olive,
       change = p.gold,
       delete = p.coral,
-      add_bg = blend(p.olive, p.bg, 0.10),
-      change_bg = blend(p.gold, p.bg, 0.10),
-      delete_bg = blend(p.rose, p.bg, 0.10),
-      text_bg = blend(p.gold, p.bg, 0.20),
+      add_bg = blend(p.bg, p.olive, 0.14),
+      change_bg = blend(p.bg, p.gold, 0.12),
+      delete_bg = blend(p.bg, p.rose, 0.12),
+      delete_fg = blend(p.bg, p.rose, 0.30),
+      text_bg = blend(p.bg, p.gold, 0.28),
+      text_add_bg = blend(p.bg, p.olive, 0.28),
     },
     term = {
       [0] = p.bg,
@@ -527,6 +529,12 @@ local function make_groups(theme)
     LspSignatureActiveParameter = { fg = t.syn.orange },
 
     ---- Git / Diff -------------------------------------------------
+
+    DiffAdd = { bg = t.diff.add_bg },
+    DiffChange = { bg = t.diff.change_bg },
+    DiffDelete = { fg = t.diff.delete_fg, bg = t.diff.delete_bg },
+    DiffText = { bg = t.diff.text_bg },
+    DiffTextAdd = { bg = t.diff.text_add_bg },
 
     diffAdded = { fg = t.diff.add },
     diffChanged = { fg = t.diff.change },

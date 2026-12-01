@@ -47,6 +47,9 @@ vim.opt.updatetime = 300
 vim.opt.redrawtime = 1500
 vim.opt.synmaxcol = 300
 
+-- Avoid linematch hangs on open in diff mode and use faster histogram diff.
+vim.opt.diffopt = "internal,filler,closeoff,indent-heuristic,algorithm:histogram,inline:char"
+
 -- Undotree: only load the plugin when actually invoked.
 vim.keymap.set("n", "<leader>uu", function()
   vim.cmd("packadd nvim.undotree")

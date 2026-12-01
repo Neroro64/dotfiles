@@ -18,6 +18,13 @@ return {
       scroll = { enabled = false },
       indent = { animate = { enabled = false } },
       words = { debounce = 300 },
+      picker = {
+        sources = {
+          recent = {
+            filter = { cwd = true },
+          },
+        },
+      },
     },
   },
   {
