@@ -15,6 +15,9 @@ return {
         end,
       },
       terminal = { enabled = false },
+      scroll = { enabled = false },
+      indent = { animate = { enabled = false } },
+      words = { debounce = 300 },
     },
   },
   {

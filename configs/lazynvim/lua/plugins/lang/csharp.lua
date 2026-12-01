@@ -127,16 +127,31 @@ local function launch_env()
   }, launch_profile().env)
 end
 
+-- Runs `vim.system` without blocking the UI thread when inside a coroutine
+-- (e.g. nvim-dap's `prepare_config`), falling back to `:wait()` otherwise.
+local function system_async(cmd, opts)
+  local co, is_main = coroutine.running()
+  if not co or is_main then
+    return vim.system(cmd, opts):wait()
+  end
+  vim.system(cmd, opts, function(res)
+    vim.schedule(function()
+      coroutine.resume(co, res)
+    end)
+  end)
+  return coroutine.yield()
+end
+
 -- Builds the nearest project in Debug and returns the absolute path of its DLL.
 local function build_target()
   local csproj = current_project_file()
-  local build = vim.system({ "dotnet", "build", csproj, "-c", "Debug", "--nologo", "-v", "q" }, { text = true }):wait()
+  local build = system_async({ "dotnet", "build", csproj, "-c", "Debug", "--nologo", "-v", "q" }, { text = true })
   if build.code ~= 0 then
-    error("dotnet build failed:\n" .. tail(build.stdout .. build.stderr, 30), 0)
+    error("dotnet build failed:\n" .. tail((build.stdout or "") .. (build.stderr or ""), 30), 0)
   end
-  local msbuild = vim.system({
+  local msbuild = system_async({
     "dotnet", "msbuild", csproj, "-nologo", "-getProperty:TargetPath", "-p:Configuration=Debug",
-  }, { text = true }):wait()
+  }, { text = true })
   local lines = vim.split(vim.trim(msbuild.stdout or ""), "\n", { plain = true, trimempty = true })
   local dll = lines[#lines]
   if msbuild.code ~= 0 or not dll or vim.fn.filereadable(dll) == 0 then
@@ -214,7 +229,17 @@ function adapter.is_test_file(path)
   if not path:match("%.cs$") then
     return false
   end
-  local text = read_file(path)
+  local text
+  local co, is_main = coroutine.running()
+  if co and not is_main then
+    local ok, content = pcall(require("neotest.lib").files.read, path)
+    if ok then
+      text = content
+    end
+  end
+  if text == nil then
+    text = read_file(path)
+  end
   if not text then
     return false
   end
@@ -251,6 +276,151 @@ local function fqn_of(pos, ns_cache)
 end
 
 local start_testhost
+
+-- Non-PTY neotest strategy for Windows: avoids ConPTY overhead and hangs from
+-- MSBuild/VBCSCompiler background servers inheriting pseudoconsole handles.
+local function win32_pipe_strategy(spec)
+  local nio = require("nio")
+  local lib = require("neotest.lib")
+  local FanoutAccum = require("neotest.types").FanoutAccum
+
+  local finish_future = nio.control.future()
+  local output_finish_future = nio.control.future()
+  local result_code = nil
+  local output_accum = FanoutAccum(function(prev, new)
+    return prev and (prev .. new) or new
+  end, nil)
+
+  local attach_win, attach_buf, attach_chan, attach_unsubscribe
+  local output_path = nio.fn.tempname()
+  local open_err, output_fd = nio.uv.fs_open(output_path, "w", 438)
+  assert(not open_err, open_err)
+
+  output_accum:subscribe(function(data)
+    local write_err = nio.uv.fs_write(output_fd, data, nil)
+    assert(not write_err, write_err)
+  end)
+
+  local pending_output_tasks = 0
+  local open_streams = 2
+  local function maybe_finish_output()
+    if open_streams == 0 and pending_output_tasks == 0 and not output_finish_future.is_set() then
+      output_finish_future.set()
+    end
+  end
+
+  local function on_data(_, data)
+    if #data == 1 and data[1] == "" then
+      open_streams = open_streams - 1
+      maybe_finish_output()
+      return
+    end
+    pending_output_tasks = pending_output_tasks + 1
+    nio.run(function()
+      output_accum:push(table.concat(data, "\n") .. "\n")
+      pending_output_tasks = pending_output_tasks - 1
+      maybe_finish_output()
+    end)
+  end
+
+  local success, job = pcall(nio.fn.jobstart, spec.command, {
+    cwd = spec.cwd,
+    env = spec.env,
+    pty = false,
+    on_stdout = on_data,
+    on_stderr = on_data,
+    on_exit = function(_, code)
+      result_code = code
+      finish_future.set()
+    end,
+  })
+  if not success then
+    local write_err = nio.uv.fs_write(output_fd, job)
+    assert(not write_err, write_err)
+    result_code = 1
+    finish_future.set()
+  end
+
+  return {
+    is_complete = function()
+      return result_code ~= nil
+    end,
+    output = function()
+      return output_path
+    end,
+    stop = function()
+      nio.fn.jobstop(job)
+    end,
+    output_stream = function()
+      local queue = nio.control.queue()
+      output_accum:subscribe(function(d)
+        queue.put_nowait(d)
+      end)
+      return function()
+        local data = nio.first({ queue.get, output_finish_future.wait })
+        if data then
+          return data
+        end
+        while queue.size() ~= 0 do
+          return queue.get()
+        end
+      end
+    end,
+    attach = function()
+      if attach_buf == 0 then
+        attach_buf = nil
+      end
+      if nio.fn.bufexists(attach_buf) == 0 then
+        if attach_chan then
+          pcall(nio.fn.chanclose, attach_chan)
+        end
+        if attach_unsubscribe then
+          attach_unsubscribe()
+        end
+        attach_buf = nio.api.nvim_create_buf(false, true)
+        attach_chan = lib.ui.open_term(attach_buf, {
+          on_input = function(_, _, _, data)
+            pcall(nio.api.nvim_chan_send, job, data)
+          end,
+        })
+        attach_unsubscribe = output_accum:subscribe(function(data)
+          pcall(nio.api.nvim_chan_send, attach_chan, data:gsub("\n", "\r\n"))
+        end)
+      end
+      attach_win = lib.ui.float.open({
+        height = spec.strategy.height,
+        width = spec.strategy.width,
+        buffer = attach_buf,
+      })
+      nio.api.nvim_buf_set_option(attach_buf, "filetype", "neotest-attach")
+      nio.api.nvim_buf_set_option(attach_buf, "bufhidden", "wipe")
+      attach_win:jump_to()
+    end,
+    result = function()
+      if result_code == nil then
+        finish_future.wait()
+        if not output_finish_future.is_set() then
+          nio.first({
+            output_finish_future.wait,
+            function()
+              nio.sleep(100)
+            end,
+          })
+        end
+      end
+      local close_err = nio.uv.fs_close(output_fd)
+      assert(not close_err, close_err)
+      pcall(nio.fn.chanclose, job)
+      if attach_win then
+        attach_win:listen("close", function()
+          pcall(vim.api.nvim_buf_delete, attach_buf, { force = true })
+          pcall(vim.fn.chanclose, attach_chan)
+        end)
+      end
+      return result_code
+    end,
+  }
+end
 
 function adapter.build_spec(args)
   local tree = args.tree
@@ -299,6 +469,7 @@ function adapter.build_spec(args)
   local spec = {
     command = command,
     cwd = cwd,
+    env = { MSBUILDTERMINALLOGGER = "off" },
     context = { results_dir = results_dir, by_fqn = by_fqn, by_name = by_name, tests = tests },
   }
 
@@ -313,28 +484,73 @@ function adapter.build_spec(args)
         return start_testhost(command, cwd)
       end,
     }
+  elseif vim.fn.has("win32") == 1 then
+    spec.strategy = win32_pipe_strategy
   end
   return spec
 end
 
 -- Starts `dotnet test` with VSTEST_HOST_DEBUG=1 and returns the PID of the
--- testhost it prints; the testhost waits for a debugger before running tests.
+-- testhost it prints; yields the nvim-dap coroutine so the UI stays responsive.
 function start_testhost(command, cwd)
-  local pid, exited
+  local co, is_main = coroutine.running()
+  local done = false
   local buffer = ""
-  local proc = vim.system(command, {
+  local pid, exited
+  local timer
+  local proc
+
+  local function finish(found_pid, err_msg)
+    if done then
+      return
+    end
+    done = true
+    if timer then
+      timer:stop()
+      timer:close()
+    end
+    if co and not is_main then
+      vim.schedule(function()
+        coroutine.resume(co, found_pid, err_msg)
+      end)
+    else
+      pid = found_pid
+      exited = true
+    end
+  end
+
+  proc = vim.system(command, {
     cwd = cwd,
-    env = { VSTEST_HOST_DEBUG = "1" },
+    env = { VSTEST_HOST_DEBUG = "1", MSBUILDTERMINALLOGGER = "off" },
     stdout = function(_, data)
-      if not data or pid then
+      if not data or done then
         return
       end
       buffer = buffer .. data
-      pid = tonumber(buffer:match("Process Id:%s*(%d+)"))
+      local found = tonumber(buffer:match("Process Id:%s*(%d+)"))
+      if found then
+        finish(found)
+      end
     end,
   }, function()
-    exited = true
+    finish(nil, "testhost did not start (dotnet test exited)")
   end)
+
+  if co and not is_main then
+    timer = vim.uv.new_timer()
+    timer:start(120000, 0, function()
+      pcall(function()
+        proc:kill(9)
+      end)
+      finish(nil, "testhost did not start (timed out)")
+    end)
+    local resolved_pid, err_msg = coroutine.yield()
+    if not resolved_pid then
+      error(err_msg or "testhost did not start", 0)
+    end
+    return resolved_pid
+  end
+
   vim.wait(120000, function()
     return pid ~= nil or exited
   end, 50)

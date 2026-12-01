@@ -37,6 +37,16 @@ end
 -- keymaps instead (see keymaps.lua).
 vim.opt.clipboard = ""
 
+-- Disable UI animations and terminal blending/smoothscroll that cause heavy
+-- ConPTY redraws and input lag in Windows Terminal.
+vim.g.snacks_animate = false
+vim.opt.smoothscroll = false
+vim.opt.pumblend = 0
+vim.opt.winblend = 0
+vim.opt.updatetime = 300
+vim.opt.redrawtime = 1500
+vim.opt.synmaxcol = 300
+
 -- Undotree: only load the plugin when actually invoked.
 vim.keymap.set("n", "<leader>uu", function()
   vim.cmd("packadd nvim.undotree")
