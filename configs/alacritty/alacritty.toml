@@ -1,74 +1,118 @@
-colors.draw_bold_text_with_bright_colors = true
+# Alacritty configuration (TOML, Alacritty >= 0.13)
+# Docs: https://alacritty.org/config-alacritty.html
 
-[colors.primary]
-background = "0x2D2A2E"
-foreground = "0xfff1f3"
-
-[colors.normal]
-black = "0x2c2525"
-red = "0xfd6883"
-green = "0xadda78"
-yellow = "0xf9cc6c"
-blue = "0xf38d70"
-magenta = "0xa8a9eb"
-cyan = "0x85dacc"
-white = "0xfff1f3"
-
-[colors.bright]
-black = "0x72696a"
-red = "0xfd6883"
-green = "0xadda78"
-yellow = "0xf9cc6c"
-blue = "0xf38d70"
-magenta = "0xa8a9eb"
-cyan = "0x85dacc"
-white = "0xfff1f3"
-
-[cursor]
-style = "Block"
+[general]
+live_config_reload = true
 
 [env]
 TERM = "xterm-256color"
 
-[font]
-size = 11.0
+[terminal.shell]
+program = "pwsh"
+args = ["-NoLogo"]
 
-[font.bold]
-family = "MonoLisa"
-style = "Bold"
+[window]
+decorations = "None"
+opacity = 0.8
+startup_mode = "Windowed"
+dynamic_padding = false
 
-[font.bold_italic]
-family = "MonoLisa"
-style = "Bold Italic"
+[window.padding]
+x = 10
+y = 10
 
-[font.italic]
-family = "MonoLisa"
-style = "Italic"
-
-[font.normal]
-family = "MonoLisa"
-style = "Regular"
-
-[font.offset]
-x = 0
-y = 1
+[window.class]
+instance = "Alacritty"
+general = "Alacritty"
 
 [scrolling]
 history = 100000
 multiplier = 3
 
-[terminal.shell]
-program = "/usr/bin/fish"
+[font]
+size = 11.0
 
-[window]
-decorations = "none"
-dynamic_padding = false
-opacity = 0.8
+[font.normal]
+family = "Maple Mono NF"
+style = "Regular"
 
-[window.class]
-general = "Alacritty"
-instance = "Alacritty"
+[font.bold]
+family = "Maple Mono NF"
+style = "Bold"
 
-[window.padding]
-x = 10
-y = 10
+[font.italic]
+family = "Maple Mono NF"
+style = "Italic"
+
+[font.bold_italic]
+family = "Maple Mono NF"
+style = "Bold Italic"
+
+[font.offset]
+x = 0
+y = 1
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+
+[selection]
+save_to_clipboard = true
+
+[mouse]
+hide_when_typing = true
+
+[bell]
+animation = "EaseOutExpo"
+duration = 0
+
+[colors]
+draw_bold_text_with_bright_colors = true
+
+[colors.primary]
+background = "#2D2A2E"
+foreground = "#FFF1F3"
+
+[colors.normal]
+black = "#2C2525"
+red = "#FD6883"
+green = "#ADDA78"
+yellow = "#F9CC6C"
+blue = "#F38D70"
+magenta = "#A8A9EB"
+cyan = "#85DACC"
+white = "#FFF1F3"
+
+[colors.bright]
+black = "#72696A"
+red = "#FD6883"
+green = "#ADDA78"
+yellow = "#F9CC6C"
+blue = "#F38D70"
+magenta = "#A8A9EB"
+cyan = "#85DACC"
+white = "#FFF1F3"
+
+[[keyboard.bindings]]
+key = "F11"
+action = "ToggleFullscreen"
+
+[[keyboard.bindings]]
+key = "Insert"
+mods = "Shift"
+action = "PasteSelection"
+
+[[keyboard.bindings]]
+key = "Key0"
+mods = "Control"
+action = "ResetFontSize"
+
+[[keyboard.bindings]]
+key = "Equals"
+mods = "Control"
+action = "IncreaseFontSize"
+
+[[keyboard.bindings]]
+key = "Minus"
+mods = "Control"
+action = "DecreaseFontSize"
