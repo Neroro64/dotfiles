@@ -7,6 +7,7 @@ local TEST_ATTRS = { "Fact", "Theory", "Test", "TestMethod", "TestCase" }
 local SKIP_DIRS = {
   bin = true, obj = true, [".git"] = true, [".vs"] = true, [".idea"] = true,
   [".vscode"] = true, packages = true, TestResults = true, node_modules = true,
+  artifacts = true, ["BenchmarkDotNet.Artifacts"] = true,
 }
 
 local TEST_QUERY = [[
@@ -131,17 +132,29 @@ end
 -- nio task (neotest) it suspends via nio's future; otherwise it blocks with vim.wait.
 -- Never use a raw coroutine.yield here: nio requires a function as the yielded value.
 local function wait_for(start, timeout)
+  timeout = timeout or 120000
   local nio = require("nio")
   if nio.current_task() then
     local fut = nio.control.future()
     start(function(...)
       local args = { n = select("#", ...), ... }
       vim.schedule(function()
-        fut.set(args)
+        if not fut.is_set() then
+          fut.set(args)
+        end
       end)
     end)
-    local args = fut.wait()
-    return unpack(args, 1, args.n)
+    local args = nio.first({
+      fut.wait,
+      function()
+        nio.sleep(timeout)
+        return nil
+      end,
+    })
+    if args then
+      return unpack(args, 1, args.n)
+    end
+    return nil
   end
   local res
   start(function(...)
@@ -275,7 +288,7 @@ function adapter.is_test_file(path)
     return false
   end
   for _, attr in ipairs(TEST_ATTRS) do
-    if text:find("%[%s*[%w_%.]*" .. attr .. "%f[^%w_]") then
+    if text:find(attr, 1, true) and text:find("%[%s*[%w_%.]*" .. attr .. "%f[^%w_]") then
       return true
     end
   end
@@ -328,8 +341,9 @@ local function win32_pipe_strategy(spec)
   assert(not open_err, open_err)
 
   output_accum:subscribe(function(data)
-    local write_err = nio.uv.fs_write(output_fd, data, nil)
-    assert(not write_err, write_err)
+    if output_fd then
+      pcall(nio.uv.fs_write, output_fd, data, nil)
+    end
   end)
 
   local pending_output_tasks = 0
@@ -366,9 +380,13 @@ local function win32_pipe_strategy(spec)
     end,
   })
   if not success then
-    local write_err = nio.uv.fs_write(output_fd, job)
-    assert(not write_err, write_err)
+    if output_fd then
+      pcall(nio.uv.fs_write, output_fd, tostring(job), nil)
+    end
     result_code = 1
+    if not output_finish_future.is_set() then
+      output_finish_future.set()
+    end
     finish_future.set()
   end
 
@@ -380,7 +398,9 @@ local function win32_pipe_strategy(spec)
       return output_path
     end,
     stop = function()
-      nio.fn.jobstop(job)
+      if success then
+        pcall(nio.fn.jobstop, job)
+      end
     end,
     output_stream = function()
       local queue = nio.control.queue()
@@ -439,9 +459,14 @@ local function win32_pipe_strategy(spec)
           })
         end
       end
-      local close_err = nio.uv.fs_close(output_fd)
-      assert(not close_err, close_err)
-      pcall(nio.fn.chanclose, job)
+      if output_fd then
+        local fd = output_fd
+        output_fd = nil
+        pcall(nio.uv.fs_close, fd)
+      end
+      if success then
+        pcall(nio.fn.chanclose, job)
+      end
       if attach_win then
         attach_win:listen("close", function()
           pcall(vim.api.nvim_buf_delete, attach_buf, { force = true })
