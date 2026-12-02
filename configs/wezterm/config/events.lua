@@ -14,14 +14,11 @@ function M.setup()
 		local title = tab.tab_title
 		if not title or #title == 0 then
 			local pane = tab.active_pane
-			local process = basename(pane.foreground_process_name)
 			local cwd_uri = pane.current_working_dir
 			local cwd = cwd_uri and basename(cwd_uri.file_path) or ""
 
-			if process == "pwsh.exe" or process == "powershell.exe" or process == "cmd.exe" then
-				title = (#cwd > 0) and cwd or process:gsub("%.exe$", "")
-			elseif #process > 0 then
-				title = process:gsub("%.exe$", "")
+			if #cwd > 0 then
+				title = cwd
 			else
 				title = pane.title
 			end
