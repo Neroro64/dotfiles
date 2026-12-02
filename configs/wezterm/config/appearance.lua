@@ -4,8 +4,7 @@ local M = {}
 
 function M.apply(config)
 	-- Rendering & performance
-	config.front_end = "WebGpu"
-	config.webgpu_power_preference = "HighPerformance"
+	config.front_end = "OpenGL"
 	config.max_fps = 120
 	config.animation_fps = 60
 

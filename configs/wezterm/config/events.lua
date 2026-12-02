@@ -39,33 +39,6 @@ function M.setup()
 			{ Text = text },
 		}
 	end)
-
-	wezterm.on("update-right-status", function(window, pane)
-		local cells = {}
-
-		if window:leader_is_active() then
-			table.insert(cells, { Foreground = { Color = "#f9cc6c" } })
-			table.insert(cells, { Text = " LEADER  " })
-		end
-
-		local key_table = window:active_key_table()
-		if key_table then
-			table.insert(cells, { Foreground = { Color = "#fd6883" } })
-			table.insert(cells, { Text = " " .. key_table:upper() .. "  " })
-		end
-
-		local workspace = window:active_workspace()
-		if workspace and workspace ~= "default" then
-			table.insert(cells, { Foreground = { Color = "#85dacc" } })
-			table.insert(cells, { Text = " " .. workspace .. "  " })
-		end
-
-		local time = wezterm.strftime("%H:%M")
-		table.insert(cells, { Foreground = { Color = "#8b8486" } })
-		table.insert(cells, { Text = time .. "  " })
-
-		window:set_right_status(wezterm.format(cells))
-	end)
 end
 
 return M
