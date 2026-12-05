@@ -1,10 +1,8 @@
 [zai]
 plan = "coding"
 
-[local]
-display_name = "Strata"
-protocol = "openai"
-base_url = "http://127.0.0.1:8080/v1"
-api_key = ""
+[strata]
+protocol = "anthropic"
+base_url = "http://localhost:4399/v1"
+api_key = "inline-secret"
 discover_models = true
-
