@@ -75,6 +75,8 @@ Changed from upstream:
 - `quickshell/services/Apps.qml`: Alacritty as terminal.
 - `quickshell/lock/Lock.qml`, `quickshell/lock/LockFace.qml`: the lock submits on Enter instead of after
   four characters.
+- `quickshell/scripts/record.sh`: a press stops every running recorder instead of only the tracked one, and a
+  lock keeps two quick presses from starting two recorders.
 
 Machine-specific, outside the fork:
 
