@@ -19,6 +19,8 @@
     - [i3](https://i3wm.org/)
     - [Gnome](https://www.gnome.org/)
         - With [Pop shell tiling plugin](https://github.com/pop-os/shell)
+    - [Hyprland](https://hypr.land/)
+        - With [supershell](configs/supershell) (a fork, see below)
 - Terminal:
     - [Ghostty](config/ghostty)
     - [Alacritty](config/Alacritty)
@@ -56,4 +58,29 @@
     - [Blinko](https://github.com/blinkospace/blinko)
     - [LogSeq](https://logseq.com/)
     - [Obsidian](https://obsidian.md/)
+
+## Hyprland: supershell fork
+
+`configs/supershell` is a fork of [d1rshan/supershell](https://github.com/d1rshan/supershell) at commit
+`f24b3a5` (2026-12-17), kept as plain files. `hypr/` is linked as `~/.config/hypr` and `quickshell/` as
+`~/.config/quickshell`. The keybinds are listed in its [README](configs/supershell/README.md).
+
+Changed from upstream:
+
+- `hypr/hyprland.lua`: Alacritty as terminal and Nautilus as file manager, NVIDIA environment (the GPU is
+  selected through `hypr/nvidia-drm-card`), polkit agent and clipboard history on startup, Swedish as second
+  keyboard layout, exit keys and screenshot keys.
+- `hypr/hypridle.conf`: no automatic lock and no automatic suspend; the screen only blanks.
+- `hypr/keymap.xkb`: US and Swedish layouts switched with the Menu key, Caps Lock acts as Escape.
+- `quickshell/services/Apps.qml`: Alacritty as terminal.
+- `quickshell/lock/Lock.qml`, `quickshell/lock/LockFace.qml`: the lock submits on Enter instead of after
+  four characters.
+
+Machine-specific, outside the fork:
+
+- `configs/supershell-local/monitors.lua` holds the monitor layout and is reached through `hypr/monitors.lua`.
+- `hypr/nvidia-drm-card` is a git-ignored symlink to the NVIDIA card. After a fresh clone, recreate it with
+  `ln -s /dev/dri/by-path/pci-0000:01:00.0-card ~/.config/hypr/nvidia-drm-card`, otherwise Hyprland does not start.
+
+To take changes from upstream, clone it next to this directory and diff it against `configs/supershell`.
 

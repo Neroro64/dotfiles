@@ -1,0 +1,5 @@
+sidetone = 0
+eq_preset = 1
+anc_enabled = true
+anc_level = 2
+power_savings_minutes = 0

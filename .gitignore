@@ -14,3 +14,14 @@ lazy-lock.json
 *.mdb
 **/blobs/*
 omp/natives/
+
+# micro: downloaded while it runs / unsaved-buffer state
+configs/micro/syntax/
+configs/micro/colorschemes/
+configs/micro/buffers/
+# GTK: recently browsed network servers (state, not config)
+configs/gtk-4.0/servers
+# supershell: machine-local link to a DRM device node; tools that follow it block
+configs/supershell/hypr/nvidia-drm-card
+# supershell ships a script whose name matches the broad *cache* rule above
+!configs/supershell/quickshell/scripts/cache-wallpapers.sh

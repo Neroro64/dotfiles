@@ -1,0 +1,5 @@
+binds {
+    Mod+D hotkey-overlay-title="DankIsland: Open Launcher" { spawn "dms" "ipc" "call" "island" "open" "launcher"; }
+    Mod+B hotkey-overlay-title="Launch Zen browser" { spawn "zen-browser"; }
+    Mod+T hotkey-overlay-title="Open a Terminal: Rex" { spawn "rex-rune"; }
+}
